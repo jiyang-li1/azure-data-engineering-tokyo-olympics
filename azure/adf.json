@@ -1,0 +1,370 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "factory": {
+      "type": "string"
+    },
+    "storage": {
+      "type": "string"
+    },
+    "databricksLink": {
+      "type": "string"
+    },
+    "notebookPath": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.DataFactory/factories/linkedservices",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factory'),'/TokyoLake')]",
+      "properties": {
+        "type": "AzureBlobFS",
+        "typeProperties": {
+          "url": "[concat('https://',parameters('storage'),'.dfs.core.windows.net')]"
+        }
+      },
+      "dependsOn": []
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factory'),'/TokyoExcel')]",
+      "properties": {
+        "type": "Excel",
+        "linkedServiceName": {
+          "type": "LinkedServiceReference",
+          "referenceName": "TokyoLake"
+        },
+        "parameters": {
+          "tableName": {
+            "type": "String"
+          }
+        },
+        "typeProperties": {
+          "firstRowAsHeader": true,
+          "location": {
+            "type": "AzureBlobFSLocation",
+            "fileSystem": "olympics",
+            "folderPath": "landing",
+            "fileName": {
+              "type": "Expression",
+              "value": "@concat(dataset().tableName, '.xlsx')"
+            }
+          },
+          "sheetName": "Details"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/linkedservices', parameters('factory'), 'TokyoLake')]"
+      ]
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factory'),'/TokyoCsv')]",
+      "properties": {
+        "type": "DelimitedText",
+        "linkedServiceName": {
+          "type": "LinkedServiceReference",
+          "referenceName": "TokyoLake"
+        },
+        "parameters": {
+          "tableName": {
+            "type": "String"
+          }
+        },
+        "typeProperties": {
+          "firstRowAsHeader": true,
+          "location": {
+            "type": "AzureBlobFSLocation",
+            "fileSystem": "olympics",
+            "folderPath": "bronze",
+            "fileName": {
+              "type": "Expression",
+              "value": "@concat(dataset().tableName, '.csv')"
+            }
+          },
+          "columnDelimiter": ",",
+          "quoteChar": "\"",
+          "escapeChar": "\"",
+          "encodingName": "UTF-8"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/linkedservices', parameters('factory'), 'TokyoLake')]"
+      ]
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/pipelines",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factory'),'/TokyoOlympics')]",
+      "properties": {
+        "concurrency": 1,
+        "activities": [
+          {
+            "name": "CopyAthletes",
+            "type": "Copy",
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoExcel",
+                "parameters": {
+                  "tableName": "Athletes"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoCsv",
+                "parameters": {
+                  "tableName": "Athletes"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings"
+                }
+              },
+              "sink": {
+                "type": "DelimitedTextSink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextWriteSettings",
+                  "quoteAllText": true,
+                  "fileExtension": ".csv"
+                }
+              }
+            }
+          },
+          {
+            "name": "CopyCoaches",
+            "type": "Copy",
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoExcel",
+                "parameters": {
+                  "tableName": "Coaches"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoCsv",
+                "parameters": {
+                  "tableName": "Coaches"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings"
+                }
+              },
+              "sink": {
+                "type": "DelimitedTextSink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextWriteSettings",
+                  "quoteAllText": true,
+                  "fileExtension": ".csv"
+                }
+              }
+            }
+          },
+          {
+            "name": "CopyTeams",
+            "type": "Copy",
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoExcel",
+                "parameters": {
+                  "tableName": "Teams"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoCsv",
+                "parameters": {
+                  "tableName": "Teams"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings"
+                }
+              },
+              "sink": {
+                "type": "DelimitedTextSink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextWriteSettings",
+                  "quoteAllText": true,
+                  "fileExtension": ".csv"
+                }
+              }
+            }
+          },
+          {
+            "name": "CopyEntriesGender",
+            "type": "Copy",
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoExcel",
+                "parameters": {
+                  "tableName": "EntriesGender"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoCsv",
+                "parameters": {
+                  "tableName": "EntriesGender"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings"
+                }
+              },
+              "sink": {
+                "type": "DelimitedTextSink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextWriteSettings",
+                  "quoteAllText": true,
+                  "fileExtension": ".csv"
+                }
+              }
+            }
+          },
+          {
+            "name": "CopyMedals",
+            "type": "Copy",
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoExcel",
+                "parameters": {
+                  "tableName": "Medals"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "TokyoCsv",
+                "parameters": {
+                  "tableName": "Medals"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings"
+                }
+              },
+              "sink": {
+                "type": "DelimitedTextSink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextWriteSettings",
+                  "quoteAllText": true,
+                  "fileExtension": ".csv"
+                }
+              }
+            }
+          },
+          {
+            "name": "Transform",
+            "type": "DatabricksNotebook",
+            "linkedServiceName": {
+              "type": "LinkedServiceReference",
+              "referenceName": "[parameters('databricksLink')]"
+            },
+            "dependsOn": [
+              {
+                "activity": "CopyAthletes",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              },
+              {
+                "activity": "CopyCoaches",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              },
+              {
+                "activity": "CopyTeams",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              },
+              {
+                "activity": "CopyEntriesGender",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              },
+              {
+                "activity": "CopyMedals",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "typeProperties": {
+              "notebookPath": "[parameters('notebookPath')]",
+              "baseParameters": {
+                "storage": "[parameters('storage')]",
+                "run_id": {
+                  "type": "Expression",
+                  "value": "@pipeline().RunId"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factory'), 'TokyoExcel')]",
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factory'), 'TokyoCsv')]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "metric": "Athletes",
+    "expected": 11084,
+    "actual": 11084,
+    "result": "PASS"
+  },
+  {
+    "metric": "Athletes duplicates",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "Coaches",
+    "expected": 393,
+    "actual": 393,
+    "result": "PASS"
+  },
+  {
+    "metric": "Coaches blank Event",
+    "expected": 145,
+    "actual": 145,
+    "result": "PASS"
+  },
+  {
+    "metric": "Coaches duplicates",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "CountrySummary athlete rows",
+    "expected": 11084,
+    "actual": 11084,
+    "result": "PASS"
+  },
+  {
+    "metric": "CountrySummary coach rows",
+    "expected": 393,
+    "actual": 393,
+    "result": "PASS"
+  },
+  {
+    "metric": "CountrySummary medals",
+    "expected": 1080,
+    "actual": 1080,
+    "result": "PASS"
+  },
+  {
+    "metric": "CountrySummary teams",
+    "expected": 743,
+    "actual": 743,
+    "result": "PASS"
+  },
+  {
+    "metric": "DimCountry",
+    "expected": 206,
+    "actual": 206,
+    "result": "PASS"
+  },
+  {
+    "metric": "DisciplineSummary athlete rows",
+    "expected": 11084,
+    "actual": 11084,
+    "result": "PASS"
+  },
+  {
+    "metric": "DisciplineSummary coach rows",
+    "expected": 393,
+    "actual": 393,
+    "result": "PASS"
+  },
+  {
+    "metric": "DisciplineSummary teams",
+    "expected": 743,
+    "actual": 743,
+    "result": "PASS"
+  },
+  {
+    "metric": "EntriesGender",
+    "expected": 46,
+    "actual": 46,
+    "result": "PASS"
+  },
+  {
+    "metric": "EntriesGender duplicates",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "EntriesGender entries",
+    "expected": 11316,
+    "actual": 11316,
+    "result": "PASS"
+  },
+  {
+    "metric": "EntriesGender female",
+    "expected": 5432,
+    "actual": 5432,
+    "result": "PASS"
+  },
+  {
+    "metric": "EntriesGender invalid totals",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "Medals",
+    "expected": 93,
+    "actual": 93,
+    "result": "PASS"
+  },
+  {
+    "metric": "Medals duplicates",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "Medals invalid totals",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  },
+  {
+    "metric": "Teams",
+    "expected": 743,
+    "actual": 743,
+    "result": "PASS"
+  },
+  {
+    "metric": "Teams duplicates",
+    "expected": 0,
+    "actual": 0,
+    "result": "PASS"
+  }
+]

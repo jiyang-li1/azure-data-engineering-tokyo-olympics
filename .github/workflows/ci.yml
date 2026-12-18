@@ -1,0 +1,29 @@
+name: Data pipeline CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify generated Azure assets
+        run: |
+          python azure/build.py
+          git diff --exit-code -- azure/adf.json notebooks/olympic_transformation.ipynb
+      - name: Test public contracts and isolated synthetic rebuild
+        run: python -m unittest discover -v

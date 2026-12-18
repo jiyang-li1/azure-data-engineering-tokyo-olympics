@@ -1,0 +1,40 @@
+# Local inputs and row-level artifacts
+data/*
+!data/README.md
+*.xlsx
+*.xls
+*.csv
+*.parquet
+*.sqlite*
+*.db
+*.zip
+output/*
+!output/gold/
+output/gold/*
+!output/gold/CountrySummary.parquet
+!output/gold/DisciplineSummary.parquet
+!output/checks.json
+
+# Credentials, deployment values and local sessions
+.env*
+*.pem
+*.key
+*.pfx
+*.publishsettings
+*.parameters.json
+*.local.*
+kaggle.json
+.azure/
+.databrickscfg
+
+# Python, notebooks and editors
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
